@@ -19,11 +19,17 @@ const io = new Server(server, {
 io.on("connection", (socket) => {
   console.log("Client connected: ", socket.id);
 
-  socket.on("reaction", (emoji: string) => {
-    console.log("Emoji: ", emoji);
+  socket.on("join-session", (sessionId: string) => {
+    socket.join(sessionId);
 
-    io.emit("reaction-update", emoji, socket.id);
-  })
+    console.log("Session joined!", sessionId);
+  });
+
+  socket.on("reaction", (data: { sessionId: string; emoji: string }) => {
+    console.log("Emoji: ", data.emoji);
+
+    io.to(data.sessionId).emit("reaction-update", data.emoji);
+  });
 
   socket.on("disconnect", () => {
     console.log("Client disconnected: ", socket.id);
